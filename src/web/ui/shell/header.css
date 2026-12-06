@@ -1,0 +1,171 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+/* Its blur makes it the stacking context of the popovers it holds, so it sits at their level. */
+.header {
+  position: relative;
+  z-index: var(--zPopover);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 var(--s2);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  font-weight: var(--weightSemibold);
+}
+
+.header-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+/* Every header control stands at the header's own height. */
+.header .btn {
+  height: var(--headerControlH);
+}
+
+/* A switch in the header keeps one row on the header's centre line, without a form's gap below. */
+.header .seg {
+  flex-wrap: nowrap;
+  margin: 0;
+}
+
+/* The room between the running chip and the controls: the AI line takes the sentence that fits it. */
+.header-grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* Red like a warning, and never the market red that says a price fell. */
+.header-ai-note {
+  /* The warning glyph reads at the caption's cap height; larger crowds the one-line sentence. */
+  --aiNoteIconSize: 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--s0);
+  margin: 0;
+  color: var(--dangerText);
+  font: var(--typeCaptionStrong);
+  white-space: nowrap;
+}
+
+.header-ai-note svg {
+  flex: none;
+  width: var(--aiNoteIconSize);
+  height: var(--aiNoteIconSize);
+}
+
+.header-ai-shortest {
+  display: none;
+}
+
+/* 260px is the room the short sentence needs beside its glyph; a container query cannot read a
+   token, so the number stays here. Where even the shortest does not fit one line, it takes two. */
+@container (width < 260px) {
+  .header-ai-note {
+    white-space: normal;
+  }
+
+  .header-ai-short {
+    display: none;
+  }
+
+  .header-ai-shortest {
+    display: inline;
+  }
+}
+
+.header-keys {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Below the wide width the header keeps the logo without the word and the clock without its city,
+   so the AI line has room beside the chip. */
+:root:not([data-layout="wide"]) .header-brand {
+  gap: 0;
+  font-size: 0;
+}
+
+:root:not([data-layout="wide"]) .header .clock-market {
+  display: none;
+}
+
+/* The pane bar takes the Office | Focus switch's place, and the cost chip drops its "AI today". */
+:root:not([data-layout="wide"]) :is(.layout-toggle, .header-cost-label) {
+  display: none;
+}
+
+/* A phone keeps its pills their short labels: none is clipped. */
+:root[data-layout="phone"] .header {
+  gap: 4px;
+  padding: 0 var(--s1);
+}
+
+:root[data-layout="phone"] .header .chip {
+  flex: none;
+  padding: 0 7px;
+}
+
+/* The spend is the one pill with a figure that grows, so it gives way with an ellipsis before any
+   control beside it is pushed off the edge. */
+:root[data-layout="phone"] .header .chip:has(.header-cost-amount) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.header-cost-amount {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-layout="phone"] .header .chip svg {
+  display: none;
+}
+
+:root[data-layout="phone"] .header .view-switch {
+  flex: none;
+}
+:root[data-layout="phone"] .header .view-switch button {
+  padding: 4px 6px;
+}
+:root[data-layout="phone"] .header :is(.bell-button, .gear-button) {
+  flex: none;
+}
+
+/* The web header's AI note is a disclosure and is never clipped: it keeps the room its shortest
+   sentence needs on two lines (90px, glyph included) and the spend gives way for it. */
+:root[data-layout="phone"] .header-grow:has(.header-ai-note) {
+  min-width: 90px;
+}
+
+/* The clock's popover is fixed, so its wrapper takes no box of its own. */
+.header-clock {
+  display: contents;
+}
+
+/* Beside the note a small phone drops the scene's own controls, the clock first and then the 2D | 3D
+   switch, rather than the note or the spend. The widths are where the note stops fitting. */
+@media (width < 400px) {
+  .header:has(.header-ai-note) .header-clock {
+    display: none;
+  }
+}
+
+@media (width < 380px) {
+  .header:has(.header-ai-note) .view-switch {
+    display: none;
+  }
+}
+
+/* The key list is a keyboard's; a phone's header has no room for it. */
+:root[data-layout="phone"] .header-keys {
+  display: none;
+}

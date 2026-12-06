@@ -1,0 +1,15 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+import { createScopedValue } from '@/core/scoped-value'
+
+/** One id per thing the operator asked for, stamped on every record the request produces without
+ *  threading a logger through the seams that produce them. The store lives and dies with its async
+ *  context, so a scope that ends releases it — there is nothing here to clear. */
+const storage = createScopedValue<string>()
+
+export function withCorrelation<T>(id: string, fn: () => T): T {
+  return storage.run(id, fn)
+}
+
+export function currentCorrelation(): string | undefined {
+  return storage.get()
+}

@@ -1,0 +1,36 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": [
+        "../src/*"
+      ],
+      "@openalpha/runtime": [
+        "../src/index.ts"
+      ],
+      "@openalpha/runtime/app": [
+        "../src/app/api.ts"
+      ],
+      "zod": [
+        "../node_modules/zod"
+      ]
+    }
+  },
+  "include": [
+    "../src/markdown.d.ts",
+    "../src/app/browser/browser-globals.d.ts",
+    "./browser-build.ts",
+    "./build-site.ts",
+    "./build-web.ts",
+    "./check-browser-bundle.ts",
+    "./check-research-integrity-regressions.ts",
+    "./check-trading-locale.ts",
+    "./check-vi-terminology.ts",
+    "./evaluate-research-routing.ts",
+    "./mcp-bundle/*.ts",
+    "./research-*.ts",
+    "./research-*/**/*.ts",
+    "./sdk-embedder-smoke.ts",
+    "./web-headers.ts"
+  ]
+}

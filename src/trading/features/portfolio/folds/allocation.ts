@@ -1,0 +1,442 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+import type { AdviceInput } from '@/trading/features/portfolio/folds/advice-input'
+import type { PortfolioCandidate } from '@/trading/features/portfolio/folds/candidate'
+import type { CapBind, Ceiling, CeilingFor } from '@/trading/features/portfolio/folds/distribution'
+import type { CapTrim } from '@/trading/features/portfolio/folds/policy'
+import type { CapReason, ValuedBook } from '@/trading/features/portfolio/types'
+import type { Caveat } from '@/trading/kernel/caveat'
+import type { PortfolioSegment } from '@/trading/kernel/instrument'
+import { DISTRIBUTION_EPSILON, distribute } from '@/trading/features/portfolio/folds/distribution'
+import {
+  capTrims,
+  compareCandidates,
+  coreOf,
+  etfCeilingPctNav,
+  isWeakHolding,
+  turnoverCapPctNav,
+} from '@/trading/features/portfolio/folds/policy'
+import { buildInstrumentKey, CASH_SEGMENT, ETF_KIND } from '@/trading/kernel/instrument'
+import { isCappedAsFund, positionCapOf } from '@/trading/kernel/operator/profile'
+
+const SHARED_CAPS: ReadonlySet<CapReason> = new Set(['sector', 'etf'])
+
+export interface DesiredWeights {
+  /** Desired portfolio weight per candidate, keyed by `buildInstrumentKey`. */
+  readonly byInstrument: ReadonlyMap<string, number>
+  readonly caveats: readonly Caveat[]
+  /** Each segment's core tracker, by instrument key. */
+  readonly cores: ReadonlySet<string>
+  /** Held names past their own cap or their sector's: `byInstrument` already carries the trimmed weight. */
+  readonly capTrims: ReadonlyMap<string, CapTrim>
+  /** The exclusion list by instrument key: kept rather than exited on a score, sold only past a cap. */
+  readonly excluded: ReadonlySet<string>
+}
+
+// why-safe: the record is keyed by PortfolioSegment; Object.entries widens the key to string.
+export function segmentEntries(
+  record: Readonly<Record<PortfolioSegment, number>>
+): readonly (readonly [PortfolioSegment, number])[] {
+  return Object.entries(record) as unknown as (readonly [PortfolioSegment, number])[]
+}
+
+export function currentSegmentWeights(valued: ValuedBook): ReadonlyMap<PortfolioSegment, number> {
+  return new Map(valued.segmentValues.map((value) => [value.segment, value.weightPctNav]))
+}
+
+export function currentPositionWeights(
+  valued: ValuedBook,
+  nav: number
+): ReadonlyMap<string, number> {
+  const weights = new Map<string, number>()
+
+  for (const entry of valued.positions) {
+    if (entry.kind === 'priced') {
+      weights.set(buildInstrumentKey(entry.position.instrument), entry.valueBase / nav)
+    }
+  }
+
+  return weights
+}
+
+/** Each investable segment's target is split proportional to positive market score, clamped by
+ *  every applicable cap, and the overflow redistributed among uncapped candidates. Held names in
+ *  the zone between a positive read and the weak-holding line keep their current weight first,
+ *  except what a segment held past its target has to give back. */
+export function desiredWeights(input: AdviceInput, nav: number): DesiredWeights {
+  const byInstrument = new Map<string, number>()
+  const caveats: Caveat[] = []
+  const cores = new Set<string>()
+  const excluded = new Set(input.profile.exclusions.map(buildInstrumentKey))
+  const current = currentPositionWeights(input.valued, nav)
+  const trims = capTrims({ ...input, held: current, excluded })
+  const held = new Map(
+    [...current].map(([key, weight]) => [key, trims.get(key)?.toPctNav ?? weight])
+  )
+  // Sector room is portfolio-wide, so one tracker spans every segment, and every segment's reserved
+  // holdings are recorded before any segment distributes: a sector another segment holds is then
+  // full whichever segment is weighed first.
+  const rooms = createRoomTracker(input)
+  const reservations = segmentEntries(input.profile.segmentTargets)
+    .filter(([segment, target]) => segment !== CASH_SEGMENT && target > 0)
+    .map(([segment, target]) =>
+      reserveSegment({ input, nav, segment, target, held, excluded, rooms, trims })
+    )
+
+  for (const reservation of reservations) {
+    const weights = distributeSegment(reservation)
+
+    for (const [key, weight] of weights.byInstrument) {
+      byInstrument.set(key, weight)
+    }
+
+    caveats.push(...weights.caveats)
+
+    for (const key of weights.cores) {
+      cores.add(key)
+    }
+  }
+
+  return { byInstrument, caveats, cores, capTrims: trims, excluded }
+}
+
+interface WeighSegmentInput {
+  readonly input: AdviceInput
+  readonly nav: number
+  readonly segment: PortfolioSegment
+  readonly target: number
+  readonly held: ReadonlyMap<string, number>
+  readonly excluded: ReadonlySet<string>
+  readonly rooms: RoomTracker
+  readonly trims: ReadonlyMap<string, CapTrim>
+}
+
+interface SegmentReservation {
+  readonly request: WeighSegmentInput
+  readonly named: readonly PortfolioCandidate[]
+  readonly core?: readonly [string, number]
+  /** The reserved holdings' weights, keyed by instrument key. */
+  readonly kept: ReadonlyMap<string, number>
+  /** The target left for the score distribution after every reserved holding took its weight. */
+  readonly openTarget: number
+  readonly caveats: readonly Caveat[]
+}
+
+/** One segment's first half: the core and the held names it must reserve, recorded against the
+ *  shared room. */
+function reserveSegment(request: WeighSegmentInput): SegmentReservation {
+  const { input, segment, target, excluded, rooms } = request
+  const kept = new Map<string, number>()
+  const caveats: Caveat[] = []
+  const named = input.candidates.filter((candidate) => candidate.segment === segment)
+  const caps = input.profile.caps[segment]
+  const core = coreOf(caps, named, request.held)
+
+  if (core === undefined && (caps?.minimumEtfPctNav ?? 0) > 0) {
+    caveats.push({ code: 'portfolio.core-unfilled', detail: { segment } })
+  }
+
+  let unreserved = target
+
+  for (const [candidate, weight] of keptHoldings(named, {
+    held: request.held,
+    excluded,
+    target,
+    ...(core === undefined ? {} : { core }),
+  })) {
+    kept.set(buildInstrumentKey(candidate.instrument), weight)
+    rooms.record(candidate, weight)
+    unreserved -= weight
+  }
+
+  return {
+    request,
+    named,
+    kept,
+    openTarget: Math.max(0, unreserved),
+    caveats,
+    ...(core === undefined ? {} : { core }),
+  }
+}
+
+/** One segment's second half: the score distribution over whatever target the reserved holdings
+ *  left. */
+function distributeSegment(
+  reservation: SegmentReservation
+): Omit<DesiredWeights, 'capTrims' | 'excluded'> {
+  const { request, named, kept, openTarget, core } = reservation
+  const { input, segment, excluded, rooms } = request
+  const byInstrument = new Map(kept)
+  const caveats = [...reservation.caveats]
+
+  // A reserved name is out of the distribution, not merely ahead of it. Until the core, every kept
+  // name scored at or below zero and so failed the score filter anyway; a core tracker that scores
+  // well would otherwise be assigned a second weight that overwrites its floor.
+  const eligible = named
+    .filter((candidate) => candidate.marketScore > 0)
+    .filter((candidate) => !kept.has(buildInstrumentKey(candidate.instrument)))
+    .filter((candidate) => !excluded.has(buildInstrumentKey(candidate.instrument)))
+    .sort(compareCandidates)
+  const distributed = distribute(eligible, openTarget, {
+    ceilingFor: ceilingsFor(request),
+    onAssign: (candidate, delta) => rooms.record(candidate, delta),
+  })
+
+  for (const [key, weight] of distributed.weights) {
+    byInstrument.set(key, weight)
+  }
+
+  if (distributed.residue > DISTRIBUTION_EPSILON) {
+    caveats.push(residueCaveat({ segment, openTarget, eligible, bind: distributed.bind }, input))
+  }
+
+  return { byInstrument, caveats, cores: new Set(core === undefined ? [] : [core[0]]) }
+}
+
+interface HoldingContext {
+  readonly held: ReadonlyMap<string, number>
+  readonly excluded: ReadonlySet<string>
+  readonly target: number
+  /** The segment's core: its tracker's instrument key, and the weight that tracker is owed. */
+  readonly core?: readonly [string, number]
+}
+
+/** Held, unfunded, and not being exited either: entry needs a positive read while exit waits for
+ *  the weak-holding line, and an excluded name was declined, never sold for drift or score. Their
+ *  weight is reserved rather than skipped, or the segment would buy past its target on top of it.
+ *  The core reserves at its floor whatever its score says, which is the whole of what a core means.
+ *  A cap trim still applies to both: the weight reserved here is already the trimmed one. */
+function keptHoldings(
+  candidates: readonly PortfolioCandidate[],
+  context: HoldingContext
+): readonly (readonly [PortfolioCandidate, number])[] {
+  const kept: (readonly [PortfolioCandidate, number])[] = []
+  const cuts = neutralCuts(candidates, context)
+
+  for (const candidate of candidates) {
+    const key = buildInstrumentKey(candidate.instrument)
+    const weight = heldWeightOf(context, candidate)
+    const spared = context.excluded.has(key) || isNeutralRead(candidate)
+    const reserved = Math.max(coreFloorOf(context, key), spared ? weight - (cuts.get(key) ?? 0) : 0)
+
+    if (reserved > 0) {
+      kept.push([candidate, reserved])
+    }
+  }
+
+  return kept
+}
+
+/** Between a positive read and the weak-holding line: not bought, not exited. A fund has no such
+ *  line, so any read at or below zero keeps it. */
+function isNeutralRead(candidate: PortfolioCandidate): boolean {
+  return (
+    candidate.marketScore <= 0 && !isWeakHolding(candidate.marketScore, candidate.instrumentKind)
+  )
+}
+
+function heldWeightOf(context: HoldingContext, candidate: PortfolioCandidate): number {
+  return context.held.get(buildInstrumentKey(candidate.instrument)) ?? 0
+}
+
+function coreFloorOf(context: HoldingContext, key: string): number {
+  return context.core?.[0] === key ? context.core[1] : 0
+}
+
+/** What a weak, non-excluded holding gives up regardless of the segment's drift: all of it but the
+ *  core's floor. */
+function exitingWeightOf(context: HoldingContext, candidate: PortfolioCandidate): number {
+  const key = buildInstrumentKey(candidate.instrument)
+
+  if (
+    context.excluded.has(key) ||
+    !isWeakHolding(candidate.marketScore, candidate.instrumentKind)
+  ) {
+    return 0
+  }
+
+  return Math.max(0, heldWeightOf(context, candidate) - coreFloorOf(context, key))
+}
+
+/** A segment held past its target gives the overshoot back from its neutral names, weakest first.
+ *  Reserving them whole left the whole trim to the names the score still rates positive, which
+ *  sells what the evidence likes to keep what it does not. An excluded name and the core's floor
+ *  are never cut. A weak name leaves whole whatever the overshoot, so what it holds is not part
+ *  of it. */
+function neutralCuts(
+  candidates: readonly PortfolioCandidate[],
+  context: HoldingContext
+): ReadonlyMap<string, number> {
+  const cuts = new Map<string, number>()
+  let overshoot =
+    candidates.reduce(
+      (sum, candidate) =>
+        sum + heldWeightOf(context, candidate) - exitingWeightOf(context, candidate),
+      0
+    ) - context.target
+  const weakestFirst = candidates.filter(isNeutralRead).sort(compareCandidates).reverse()
+
+  for (const candidate of weakestFirst) {
+    const key = buildInstrumentKey(candidate.instrument)
+
+    if (overshoot <= 0) {
+      break
+    }
+
+    if (!context.excluded.has(key)) {
+      const cuttable = Math.max(0, heldWeightOf(context, candidate) - coreFloorOf(context, key))
+      const cut = Math.min(cuttable, overshoot)
+
+      cuts.set(key, cut)
+      overshoot -= cut
+    }
+  }
+
+  return cuts
+}
+
+// Two causes, two different fixes: an empty candidate set is answered by naming a name, a set that
+// filled every ceiling by raising a cap. One message for both would send the reader to the wrong one.
+function residueCaveat(
+  input: {
+    readonly segment: PortfolioSegment
+    /** What the score distribution had left to place, after every reserved holding took its weight. */
+    readonly openTarget: number
+    readonly eligible: readonly PortfolioCandidate[]
+    readonly bind: CapBind | null
+  },
+  advice: Pick<AdviceInput, 'standingReduces'>
+): Caveat {
+  const { segment, bind } = input
+  // A name the evidence closed keeps its weight but takes no buy, so it is not one to count.
+  const eligibleCount = input.eligible.filter(
+    (candidate) => !advice.standingReduces.has(buildInstrumentKey(candidate.instrument))
+  ).length
+
+  if (eligibleCount === 0) {
+    return { code: 'portfolio.segment-no-candidates', detail: { segment } }
+  }
+
+  // An unbound residue means the pass ran out of receivers rather than filling one, which names no
+  // cap the operator could raise.
+  if (bind === null) {
+    return { code: 'portfolio.targets-unfilled', detail: { segment } }
+  }
+
+  // A sector or ETF cap is shared by every name under it, so the way out is a name outside it, and
+  // no count of names under it reaches the target.
+  if (SHARED_CAPS.has(bind.reason)) {
+    return {
+      code: 'portfolio.shared-cap-full',
+      detail: { segment, limit: bind.reason, cap: bind.capPctNav },
+    }
+  }
+
+  // A pool too small to reach the target at any per-name weight is not a cap that is too tight, and
+  // telling the operator to raise one sends them to the wrong fix.
+  const reachable = eligibleCount * bind.capPctNav
+
+  if (reachable < input.openTarget) {
+    return {
+      code: 'portfolio.too-few-candidates',
+      detail: {
+        segment,
+        count: eligibleCount,
+        needed: Math.ceil(input.openTarget / bind.capPctNav),
+        cap: bind.capPctNav,
+      },
+    }
+  }
+
+  return {
+    code: 'portfolio.targets-renormalized',
+    detail: { segment, limit: bind.reason, cap: bind.capPctNav },
+  }
+}
+
+interface RoomTracker {
+  sectorCeiling(candidate: PortfolioCandidate, current: number): Ceiling
+  etfCeiling(candidate: PortfolioCandidate, current: number): Ceiling
+  record(candidate: PortfolioCandidate, delta: number): void
+}
+
+// Sector and ETF totals less the holding, plus this candidate's own share; weights here are absolute
+// targets, so a held fund is already in the ETF total. A sectorless name is unbounded here and left
+// to its segment target.
+function createRoomTracker(input: AdviceInput): RoomTracker {
+  const { profile } = input
+  const sectorUsed = new Map<string, number>()
+  const etfUsed = new Map<PortfolioSegment, number>()
+  const segments = new Map(input.valued.segmentValues.map((value) => [value.segment, value]))
+
+  return {
+    sectorCeiling(candidate, current) {
+      if (candidate.sector === undefined) {
+        return { reason: 'sector', value: Number.POSITIVE_INFINITY }
+      }
+
+      const cap = profile.maximumSectorPctNav
+
+      return {
+        reason: 'sector',
+        value: cap - (sectorUsed.get(candidate.sector) ?? 0) + current,
+        capPctNav: cap,
+      }
+    },
+
+    etfCeiling(candidate, current) {
+      if (candidate.instrumentKind !== ETF_KIND) {
+        return { reason: 'etf', value: Number.POSITIVE_INFINITY }
+      }
+
+      const cap = etfCeilingPctNav(profile.caps[candidate.segment], segments.get(candidate.segment))
+
+      return {
+        reason: 'etf',
+        value: cap - (etfUsed.get(candidate.segment) ?? 0) + current,
+        capPctNav: cap,
+      }
+    },
+
+    record(candidate, delta) {
+      if (candidate.sector !== undefined) {
+        sectorUsed.set(candidate.sector, (sectorUsed.get(candidate.sector) ?? 0) + delta)
+      }
+
+      if (candidate.instrumentKind === ETF_KIND) {
+        etfUsed.set(candidate.segment, (etfUsed.get(candidate.segment) ?? 0) + delta)
+      }
+    },
+  }
+}
+
+// The tightest of position, market, liquidity, sector, and ETF room, and the weight a cap trim
+// brings a held name back to.
+function ceilingsFor(request: WeighSegmentInput): CeilingFor {
+  const { input, nav, rooms, trims } = request
+
+  return (candidate, current) => {
+    const caps = input.profile.caps[candidate.segment]
+    const trim = trims.get(buildInstrumentKey(candidate.instrument))
+    const limits: readonly Ceiling[] = [
+      {
+        // A fund answers to the segment's ETF ceiling in place of the per-name cap, so a bind
+        // there names that ceiling.
+        reason: isCappedAsFund(caps, candidate.instrumentKind) ? 'etf' : 'position',
+        // Fail closed: a segment with no recorded cap sizes to zero here, matching candidates.ts'
+        // `capFor` default — a suggestion engine that cannot see a limit must not act as if none
+        // applies.
+        value: positionCapOf(caps, candidate.instrumentKind),
+      },
+      { reason: 'market', value: candidate.maximumPositionPctNav },
+      { reason: 'liquidity', value: turnoverCapPctNav(candidate.averageDailyTurnoverBase, nav) },
+      rooms.sectorCeiling(candidate, current),
+      rooms.etfCeiling(candidate, current),
+      ...(trim === undefined
+        ? []
+        : [{ reason: trim.limit, value: trim.toPctNav, capPctNav: trim.capPctNav }]),
+    ]
+    const tightest = limits.reduce((best, limit) => (limit.value < best.value ? limit : best))
+
+    return { ...tightest, value: Math.max(0, tightest.value) }
+  }
+}

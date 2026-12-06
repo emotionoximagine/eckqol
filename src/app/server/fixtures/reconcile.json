@@ -1,0 +1,41 @@
+{
+  "text": {
+    "matched": null,
+    "cashNote": "Cash at a venue is compared only when the book records the venue's own currency (like USDT) deposited there. With only VND at the venue, there's nothing to compare yet."
+  },
+  "venues": [
+    {
+      "venue": "okx",
+      "mismatches": [
+        {
+          "asset": "ETH",
+          "booked": 0.5,
+          "held": 0.512,
+          "delta": -0.012,
+          "cash": false
+        },
+        {
+          "asset": "USDT",
+          "booked": 1200,
+          "held": 1180.5,
+          "delta": 19.5,
+          "cash": true
+        }
+      ],
+      "canSync": true
+    },
+    {
+      "venue": "binance",
+      "mismatches": [],
+      "uncompared": "keyless",
+      "missingCredentials": ["BINANCE_API_KEY", "BINANCE_API_SECRET"],
+      "canSync": false
+    },
+    {
+      "venue": "vps",
+      "mismatches": [],
+      "uncompared": "unsupported",
+      "canSync": false
+    }
+  ]
+}

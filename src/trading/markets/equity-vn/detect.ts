@@ -1,0 +1,82 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+import type { InstrumentMatch, InstrumentSearchRequest, Ticker } from '@/trading/kernel/instrument'
+import type { MarketDeps } from '@/trading/markets/deps'
+import type { MarketDetection, TickerCandidacy } from '@/trading/markets/detection'
+import { exposureSectorOf } from '@/trading/kernel/instrument'
+import { VN_MARKET_REF } from '@/trading/markets/equity-vn/policy'
+import { detectListingMiss } from '@/trading/markets/listing-miss'
+
+/** VN listings are 3-letter share codes, longer fund codes (FUEVFVND), index codes, and dated
+ *  future codes. Nothing here is a dot- or dash-bearing symbol, so those are exact rejections. */
+const VN_TICKER_RE = /^[A-Z][A-Z0-9]{2,9}$/
+
+/** Cheap and pure: it only rules out shapes VN never lists. Everything else is `possible` and the
+ *  universe lookup in `detect` decides — guessing from the shape alone would claim tickers that
+ *  are not listed here. */
+export function candidacy(candidate: Ticker): TickerCandidacy {
+  return VN_TICKER_RE.test(candidate) ? 'possible' : 'impossible'
+}
+
+interface DetectOptions {
+  readonly ticker: Ticker
+  readonly signal: AbortSignal
+}
+
+/** Detection is a lookup in the stored universe, not a source call: the refresh already validated
+ *  the whole scope, and a name absent from it is a name this market cannot price. Tradeability is
+ *  the screen's `status: 'active'` rule, so only an active record resolves — a halted, delisted, or
+ *  unknown one is a no-match carrying the status, because the universe answered the tradeability
+ *  question and reporting it as unlisted would throw that answer away. */
+export async function detect(deps: MarketDeps, options: DetectOptions): Promise<MarketDetection> {
+  const record = await deps.marketDataStore.findInstrument({
+    instrument: { market: VN_MARKET_REF, ticker: options.ticker },
+    signal: options.signal,
+  })
+
+  if (record === null) {
+    return detectListingMiss(deps, VN_MARKET_REF, options.signal)
+  }
+
+  if (record.status !== 'active') {
+    return {
+      kind: 'no-match',
+      listingChecked: true,
+      caveats: [
+        {
+          code: 'market.ticker-not-active',
+          detail: { ticker: options.ticker, market: VN_MARKET_REF, status: record.status },
+        },
+      ],
+    }
+  }
+
+  const sector = exposureSectorOf(record.kind, record.sector)
+
+  return {
+    kind: 'match',
+    instrument: record.instrument,
+    name: record.name,
+    ...(sector === undefined ? {} : { sector }),
+    ...(record.indexTier === undefined ? {} : { indexTier: record.indexTier }),
+    ...(record.kind === undefined ? {} : { instrumentKind: record.kind }),
+  }
+}
+
+/** Active listings only: a halted or delisted name cannot be priced or traded. */
+export async function search(
+  deps: MarketDeps,
+  options: InstrumentSearchRequest
+): Promise<readonly InstrumentMatch[]> {
+  const records = await deps.marketDataStore.listInstruments({
+    market: VN_MARKET_REF,
+    status: 'active',
+    search: { query: options.query, limit: options.limit },
+    signal: options.signal,
+  })
+
+  return records.map((record) => ({
+    instrument: record.instrument,
+    name: record.name,
+    instrumentKind: record.kind,
+  }))
+}

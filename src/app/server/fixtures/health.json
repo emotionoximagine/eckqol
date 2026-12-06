@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "status": "ready",
+  "version": "1.0.3",
+  "brand": "OpenAlpha",
+  "contractVersion": 1,
+  "capabilities": {
+    "ohlcv": true,
+    "quotes": true,
+    "portfolio": false,
+    "suggestions": false,
+    "orders": false,
+    "analysisOnly": false,
+    "venues": true,
+    "channels": true,
+    "schedules": true,
+    "agents": true,
+    "chatgpt": true
+  }
+}

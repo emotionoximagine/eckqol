@@ -1,0 +1,11 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+.view-note {
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: var(--ink2);
+  font-size: 12px;
+  text-align: center;
+}

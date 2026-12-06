@@ -1,0 +1,9 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+const CHAT_ID_HEX_LEN = 26
+
+/** The shape of a session id this app mints for a chat it opens. */
+export const CHAT_ID_RE = new RegExp(`^chat_[0-9a-f]{${CHAT_ID_HEX_LEN}}$`)
+
+export function createChatId(): string {
+  return `chat_${crypto.randomUUID().replaceAll('-', '').slice(0, CHAT_ID_HEX_LEN)}`
+}

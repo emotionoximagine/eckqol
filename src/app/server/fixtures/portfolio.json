@@ -1,0 +1,68 @@
+{
+  "asOf": "2026-10-07",
+  "baseCurrency": "VND",
+  "navBase": 250000000,
+  "cashBase": 50000000,
+  "availableCashBase": 45000000,
+  "netDepositsBase": 240000000,
+  "realizedPnlBase": 4200000,
+  "dividendsBase": 1500000,
+  "totalPnlBase": 10000000,
+  "feesBase": 160000,
+  "investedBase": 56000000,
+  "unrealizedPnlBase": 1800000,
+  "positions": [
+    {
+      "instrument": {
+        "market": "equity-vn",
+        "ticker": "HPG"
+      },
+      "quantity": 2000,
+      "belowMinimumSize": false,
+      "settledQuantity": 1500,
+      "heldSince": "2026-08-14",
+      "price": 28400,
+      "marketValueBase": 56800000,
+      "investedBase": 55000000,
+      "unrealizedPnlBase": 1800000,
+      "weightPctNav": 22.72,
+      "caveats": [],
+      "unitCostNative": 27150
+    },
+    {
+      "instrument": {
+        "market": "equity-vn",
+        "ticker": "XYZ"
+      },
+      "quantity": 100,
+      "belowMinimumSize": false,
+      "settledQuantity": 100,
+      "heldSince": "2026-09-02",
+      "investedBase": 1000000,
+      "caveats": [
+        {
+          "code": "portfolio.unpriced",
+          "severity": "warn",
+          "text": "trading.caveat.portfolio.unpriced"
+        }
+      ]
+    }
+  ],
+  "shares": {
+    "segments": [
+      {
+        "segment": "cash",
+        "weight": 0.2,
+        "target": 0.15,
+        "gap": 0.05
+      },
+      {
+        "segment": "equity-vn",
+        "weight": 0.8,
+        "target": 0.85,
+        "gap": -0.05
+      }
+    ]
+  },
+  "caveats": []
+}

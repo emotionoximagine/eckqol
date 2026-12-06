@@ -1,0 +1,22 @@
+{
+  "crypto": {
+    "version": "1.0.0",
+    "digest": "3e03a681c3983261"
+  },
+  "equity-vn": {
+    "version": "1.0.0",
+    "digest": "ec43744368077ae5"
+  },
+  "gold": {
+    "version": "1.0.0",
+    "digest": "7c09976fc555c957"
+  },
+  "equity-us": {
+    "version": "1.0.0",
+    "digest": "9a86529bf300b957"
+  },
+  "themes": {
+    "version": "theme-score-1.0.0",
+    "digest": "6658434987c35eca"
+  }
+}

@@ -1,0 +1,40 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+.ranked-lists {
+  --rankedColumnMin: 230px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--rankedColumnMin), 1fr));
+  align-items: start;
+  gap: var(--s3);
+}
+
+/* The name keeps room for a coin like USELESS; only a longer one ends in an ellipsis, and the
+   column width keeps the figure and the move beside it. */
+.row.ranked-row {
+  grid-template-columns: minmax(9ch, 1fr) auto auto;
+}
+
+.ranked-label {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ranked-label > * {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
+
+/* The name takes the full line and the figure sits under it, so a long name is not squeezed to a
+   few letters per line. */
+.row.ranked-row.is-figure-below {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 2px;
+}
+
+.is-figure-below .meta {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}

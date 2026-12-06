@@ -1,0 +1,304 @@
+{
+  "markets": [
+    {
+      "market": "gold",
+      "asOf": "2026-10-07",
+      "sessionState": "open",
+      "currency": "USD",
+      "priceCurrency": "USD",
+      "rows": [
+        {
+          "instrument": {
+            "market": "gold",
+            "ticker": "XAUUSD"
+          },
+          "price": 4159,
+          "changePct": 0.44195425894172924,
+          "observedAt": 1791430371000
+        }
+      ],
+      "caveats": [
+        {
+          "code": "source.futures-proxy",
+          "data": {
+            "source": "yahoo"
+          },
+          "severity": "info",
+          "text": "World metal prices from yahoo come from the busiest COMEX contract, which carries cost of carry, not the spot fix."
+        }
+      ]
+    },
+    {
+      "market": "gold-vn",
+      "asOf": "2026-10-08",
+      "sessionState": "open",
+      "currency": "VND",
+      "priceCurrency": "VND",
+      "rows": [
+        {
+          "instrument": {
+            "market": "gold-vn",
+            "ticker": "PNJ-RING"
+          },
+          "price": 142500000
+        },
+        {
+          "instrument": {
+            "market": "gold-vn",
+            "ticker": "SJC-BAR"
+          },
+          "price": 143000000
+        }
+      ],
+      "sections": [
+        {
+          "kind": "premium",
+          "heading": "Domestic price",
+          "facts": [{ "id": "premium", "label": "Premium over world", "value": "3.12%" }]
+        }
+      ],
+      "sources": "Data from giavang, updated 08/10/2026 16:30",
+      "caveats": [
+        {
+          "code": "source.futures-proxy",
+          "data": {
+            "source": "yahoo"
+          },
+          "severity": "info",
+          "text": "World metal prices from yahoo come from the busiest COMEX contract, which carries cost of carry, not the spot fix."
+        }
+      ]
+    },
+    {
+      "market": "equity-vn",
+      "asOf": "2026-10-08",
+      "sessionState": "open",
+      "currency": "VND",
+      "rows": [],
+      "foreignNetValue": -1250000000000,
+      "flowBalance": {
+        "session": "2026-10-07",
+        "foreignNet": -980000000000,
+        "proprietaryNet": 410000000000,
+        "othersNet": 570000000000,
+        "foreignMean": { "sessions": 5, "value": -463000000000 },
+        "proprietaryMean": { "sessions": 5, "value": 85000000000 },
+        "days": [
+          { "at": "2026-09-09", "foreignNet": -88000000000, "proprietaryNet": null },
+          { "at": "2026-09-10", "foreignNet": 212000000000, "proprietaryNet": -95000000000 },
+          { "at": "2026-09-11", "foreignNet": -135000000000, "proprietaryNet": 60000000000 },
+          { "at": "2026-09-14", "foreignNet": 48000000000, "proprietaryNet": -150000000000 },
+          { "at": "2026-09-15", "foreignNet": -306000000000, "proprietaryNet": 210000000000 },
+          { "at": "2026-09-16", "foreignNet": 150000000000, "proprietaryNet": -40000000000 },
+          { "at": "2026-09-17", "foreignNet": -72000000000, "proprietaryNet": 120000000000 },
+          { "at": "2026-09-18", "foreignNet": 265000000000, "proprietaryNet": -185000000000 },
+          { "at": "2026-09-21", "foreignNet": -198000000000, "proprietaryNet": 70000000000 },
+          { "at": "2026-09-22", "foreignNet": 90000000000, "proprietaryNet": -30000000000 },
+          { "at": "2026-09-23", "foreignNet": -41000000000, "proprietaryNet": 160000000000 },
+          { "at": "2026-09-24", "foreignNet": 333000000000, "proprietaryNet": -220000000000 },
+          { "at": "2026-09-25", "foreignNet": -117000000000, "proprietaryNet": 35000000000 },
+          { "at": "2026-09-28", "foreignNet": -60000000000, "proprietaryNet": 90000000000 },
+          { "at": "2026-09-29", "foreignNet": 185000000000, "proprietaryNet": -75000000000 },
+          { "at": "2026-09-30", "foreignNet": -224000000000, "proprietaryNet": 128000000000 },
+          { "at": "2026-10-01", "foreignNet": -310000000000, "proprietaryNet": -205000000000 },
+          { "at": "2026-10-02", "foreignNet": 140000000000, "proprietaryNet": 85000000000 },
+          { "at": "2026-10-05", "foreignNet": -405000000000, "proprietaryNet": -130000000000 },
+          { "at": "2026-10-06", "foreignNet": -760000000000, "proprietaryNet": 265000000000 },
+          { "at": "2026-10-07", "foreignNet": -980000000000, "proprietaryNet": 410000000000 }
+        ],
+        "reading": [
+          "Foreign investors sold 980 billion VND, proprietary desks bought 410 billion VND; everyone else bought the difference, about 570 billion VND.",
+          "That is a big gap: 3.45× a normal session of the last 19.",
+          "Foreign investors have sold for 3 sessions in a row.",
+          "Proprietary figures run to 07/10/2026, so this reading is for that session."
+        ]
+      },
+      "sectorTurnover": [
+        {
+          "sector": "banks",
+          "turnover": 6200000000000,
+          "sharePct": 0.27,
+          "turnoverRatio": 1.12,
+          "sessions": 20
+        },
+        {
+          "sector": "real-estate",
+          "turnover": 4100000000000,
+          "sharePct": 0.18,
+          "turnoverRatio": 1.64,
+          "sessions": 20
+        },
+        {
+          "sector": "financial-services",
+          "turnover": 3300000000000,
+          "sharePct": 0.14,
+          "turnoverRatio": 0.93,
+          "sessions": 20
+        },
+        {
+          "sector": "basic-resources",
+          "turnover": 2400000000000,
+          "sharePct": 0.1,
+          "turnoverRatio": 0.81,
+          "sessions": 20
+        },
+        { "sector": "technology", "turnover": 1900000000000, "sharePct": 0.08 }
+      ],
+      "leaders": {
+        "window": "session",
+        "sessions": 1,
+        "foreignBuys": [
+          {
+            "instrument": {
+              "market": "equity-vn",
+              "ticker": "FPT"
+            },
+            "value": 310000000000,
+            "sharePct": 14.2,
+            "changePct": 1.31
+          }
+        ],
+        "foreignSells": [
+          {
+            "instrument": {
+              "market": "equity-vn",
+              "ticker": "HPG"
+            },
+            "value": -520000000000,
+            "sharePct": 18.7,
+            "changePct": -0.49
+          }
+        ],
+        "proprietaryDay": "2026-10-07",
+        "proprietaryBuys": [
+          {
+            "instrument": {
+              "market": "equity-vn",
+              "ticker": "VCB"
+            },
+            "value": 95000000000,
+            "sharePct": 21.4,
+            "changePct": 0.62
+          }
+        ],
+        "proprietarySells": [
+          {
+            "instrument": {
+              "market": "equity-vn",
+              "ticker": "SSI"
+            },
+            "value": -61000000000,
+            "sharePct": 17.9,
+            "changePct": -1.05
+          }
+        ],
+        "mostTraded": [
+          {
+            "instrument": {
+              "market": "equity-vn",
+              "ticker": "HPG"
+            },
+            "value": 1850000000000,
+            "sharePct": 6.1,
+            "changePct": -0.49
+          }
+        ]
+      },
+      "movers": {
+        "window": "session",
+        "gainers": [
+          {
+            "instrument": {
+              "market": "equity-vn",
+              "ticker": "FPT"
+            },
+            "changePct": 6.9,
+            "turnover": 980000000000
+          }
+        ],
+        "losers": [
+          {
+            "instrument": {
+              "market": "equity-vn",
+              "ticker": "HPG"
+            },
+            "changePct": -4.2,
+            "turnover": 1850000000000
+          }
+        ]
+      },
+      "caveats": [
+        {
+          "code": "market-data.no-coverage",
+          "severity": "warn",
+          "text": "None of the sources on hand cover this instrument."
+        }
+      ]
+    },
+    {
+      "market": "crypto",
+      "asOf": "2026-10-08",
+      "sessionState": "open",
+      "currency": "USDT",
+      "rows": [
+        {
+          "instrument": {
+            "market": "crypto",
+            "ticker": "BTC"
+          },
+          "price": 82858.21751585303,
+          "changePct": -1.4700000286102295,
+          "observedAt": 1791430909554
+        },
+        {
+          "instrument": {
+            "market": "crypto",
+            "ticker": "ETH"
+          },
+          "price": 2569.353359215698,
+          "changePct": -1.5199999809265137,
+          "observedAt": 1791430909554
+        }
+      ],
+      "breadth": {
+        "advancers": 68,
+        "decliners": 80,
+        "measured": 148
+      },
+      "sections": [
+        {
+          "kind": "derivatives",
+          "heading": "Derivatives (at 08/10/2026 16:30)",
+          "facts": [
+            { "id": "funding", "label": "Funding rate", "value": "▲ 0.01%" },
+            { "id": "openInterest", "label": "Open interest", "value": "12 billion USD" },
+            { "id": "oiRatio", "label": "Contracts vs 30-session", "value": "1.12×" },
+            { "id": "longShortRatio", "label": "Long/short ratio", "value": "1.80" }
+          ]
+        },
+        {
+          "kind": "taker-flow",
+          "heading": "Order flow (07/10/2026 session)",
+          "facts": [
+            { "id": "takerBuyPct", "label": "Buyers crossing the spread", "value": "51.2%" }
+          ]
+        },
+        {
+          "kind": "sentiment",
+          "heading": "Sentiment",
+          "facts": [
+            { "id": "sentimentScore", "label": "Fear and greed index", "value": "Fear 25/100" }
+          ]
+        }
+      ],
+      "sources": "Data from binance-futures, alternative-me, updated 08/10/2026 16:30",
+      "caveats": [
+        {
+          "code": "market-data.evidence-settled-only",
+          "severity": "info",
+          "text": "The price history behind the ranking runs to the last settled close; continuous readings are current."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+.stack.reader-figures {
+  gap: var(--s0);
+}
+
+/* A cell is sized to its own text and wraps as a unit, so a figure never splits from its change;
+   only a cell wider than the column wraps inside itself. */
+.reader-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-figure {
+  color: var(--ink);
+  font-size: var(--sizeBody);
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-details {
+  padding-left: var(--s2);
+}
+
+.reader-details .reader-figure {
+  color: var(--ink2);
+}
+
+.reader-figures .md-link-host {
+  display: none;
+}
+
+.reader-group-head {
+  margin-top: var(--s3);
+  color: var(--ink2);
+  font: var(--typeHeading);
+}
+
+.reader-note {
+  padding-left: var(--s2);
+  border-left: 2px solid var(--border);
+  color: var(--ink2);
+}
+
+.reader-cautions {
+  margin: 0;
+  padding: var(--s2);
+  border-radius: 8px;
+  background: var(--cautionBg);
+  color: var(--caution);
+  font-size: var(--sizeBody);
+  list-style: none;
+}

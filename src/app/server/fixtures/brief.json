@@ -1,0 +1,171 @@
+{
+  "snapshot": {
+    "id": "br_1",
+    "region": "vn",
+    "day": "2026-10-07",
+    "authoredLocale": "vi",
+    "createdAt": 1791380000000,
+    "sections": [
+      {
+        "kind": "next-actions",
+        "status": "ready",
+        "rows": [
+          {
+            "action": "reduce",
+            "ticker": "VCB",
+            "reason": "stop-breached"
+          },
+          {
+            "action": "buy",
+            "ticker": "HPG"
+          }
+        ],
+        "provenance": [
+          {
+            "sourceId": "vndirect",
+            "fetchedAt": 1791384062789,
+            "freshness": "live"
+          }
+        ],
+        "caveats": []
+      },
+      {
+        "kind": "screen-delta",
+        "status": "ready",
+        "market": "equity-vn",
+        "asOf": "2026-10-07",
+        "rows": [
+          {
+            "ticker": "HPG",
+            "direction": "entered"
+          },
+          {
+            "ticker": "MWG",
+            "direction": "left"
+          }
+        ],
+        "provenance": [
+          {
+            "sourceId": "vndirect",
+            "fetchedAt": 1791384062789,
+            "freshness": "live"
+          }
+        ],
+        "caveats": []
+      },
+      {
+        "kind": "foreign-desk-flow",
+        "status": "unavailable",
+        "caveats": [
+          {
+            "code": "source.unavailable",
+            "data": {
+              "source": "vndirect",
+              "sourceKind": "bars"
+            },
+            "severity": "warn",
+            "text": "Could not read price history from vndirect, so that part is missing here."
+          }
+        ]
+      },
+      {
+        "kind": "cost",
+        "status": "omitted-by-policy",
+        "caveats": []
+      }
+    ],
+    "caveats": []
+  },
+  "text": {
+    "title": "Bản tin sáng 08/10/2026 lúc 07:30",
+    "aiGenerated": false,
+    "verdictTitle": "Chốt lại",
+    "verdict": [
+      "VN-Index đứng trên đường trung bình 50 phiên, thanh khoản ở mức bình thường.",
+      "Độ rộng: 58% mã trên đường trung bình 50 phiên."
+    ],
+    "readingLines": 1,
+    "nextActions": ["ghi các giao dịch đã khớp để mình theo dõi danh mục cùng bạn · /record"],
+    "story": [
+      { "role": "title", "text": "Nhìn lại chuyện mình kể hôm trước" },
+      {
+        "role": "lead",
+        "text": "Khối ngoại bán ròng mạnh · vẫn đang theo dõi · 0/2 dấu hiệu đã xảy ra"
+      },
+      { "role": "lead", "text": "Chuyện này vẫn tiếp diễn, nay đã là phiên thứ 2" },
+      {
+        "role": "row",
+        "text": "✗ VN-Index lùi xuống mức cách đường trung bình 50 phiên ▼ -5,77% hoặc thấp hơn trong 5 phiên tới → nếu xảy ra, nhận định có thêm cơ sở"
+      },
+      {
+        "role": "row",
+        "text": "✗ Khối ngoại chuyển sang mua ròng, tính gộp cả giai đoạn, trong 5 phiên tới → nếu xảy ra, mình đã đọc sai"
+      },
+      { "role": "title", "text": "Điều đáng chú ý hôm nay" },
+      {
+        "role": "lead",
+        "text": "VN-Index đóng cửa đỏ, nhưng số mã tăng lại nhiều hơn số mã giảm. Vậy ai đang kéo chỉ số xuống?"
+      },
+      { "role": "heading", "text": "Số liệu đứng sau" },
+      { "role": "row", "text": "VNINDEX · ▼ -0,94%" },
+      { "role": "row", "text": "VN100 · ▼ -0,71%" },
+      { "role": "heading", "text": "Cách mình đọc (đây là suy luận)" },
+      {
+        "role": "note",
+        "text": "Sức ép đang dồn vào một nhóm nhỏ cổ phiếu vốn hóa lớn. Phần đông thị trường thật ra khỏe hơn những gì con số chỉ số cho thấy."
+      },
+      { "role": "heading", "text": "Điều gì có thể làm nhận định này sai?" },
+      {
+        "role": "note",
+        "text": "Một phiên lệch nhau thì chưa thành xu hướng. Cần thêm vài phiên nữa, và cần thấy tiền vào đi cùng."
+      },
+      { "role": "row", "text": "Đã thấy dấu hiệu: so với 20 phiên 0,95×" },
+      { "role": "heading", "text": "Điều mình sẽ theo dõi" },
+      {
+        "role": "row",
+        "text": "Số mã nằm trên đường trung bình 50 phiên tăng lên 38,83% hoặc hơn trong 5 phiên tới → nếu xảy ra, nhận định có thêm cơ sở"
+      },
+      {
+        "role": "row",
+        "text": "Số mã nằm trên đường trung bình 50 phiên rơi xuống 30,83% hoặc thấp hơn trong 5 phiên tới → nếu xảy ra, mình đã đọc sai"
+      }
+    ],
+    "sections": [
+      {
+        "id": "book-summary",
+        "kind": "book-summary",
+        "block": "Danh mục của bạn",
+        "status": "ready",
+        "heading": "Danh mục",
+        "lines": ["Tổng tài sản 93.525.900 VND", "1 mã đang gần mức cắt lỗ."],
+        "depths": [0, 0]
+      },
+      {
+        "id": "fired-alerts",
+        "kind": "fired-alerts",
+        "block": "Danh mục của bạn",
+        "status": "unavailable",
+        "heading": "Cảnh báo đã chạm",
+        "lines": ["Một phần dữ liệu đang thiếu hoặc trễ."]
+      },
+      {
+        "id": "market-prices:equity-vn",
+        "kind": "market-prices",
+        "block": "Thị trường chứng khoán Việt Nam · số liệu ngày 07/10/2026",
+        "market": "Thị trường chứng khoán Việt Nam",
+        "status": "ready",
+        "heading": "Giá thị trường",
+        "lines": [
+          "HPG",
+          "đóng cửa · 07/10/2026 · 28.400",
+          "▲ 1,2%",
+          "VCB",
+          "đóng cửa · 07/10/2026 · 89.800",
+          "▼ 0,3%"
+        ],
+        "depths": [0, 1, 1, 0, 1, 1]
+      }
+    ],
+    "caveats": ["ℹ Một phần dữ liệu đang thiếu hoặc trễ."]
+  }
+}

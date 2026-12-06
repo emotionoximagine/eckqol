@@ -1,0 +1,98 @@
+{
+  "version": "1.0.3",
+  "health": {
+    "running": true,
+    "pid": 42
+  },
+  "cost": {
+    "todayUsd": 0.42
+  },
+  "schedules": [
+    {
+      "id": "morning-scan",
+      "name": "Morning VN scan",
+      "nextRunAt": 1722499200000,
+      "enabled": true,
+      "schedule": {
+        "kind": "cron",
+        "expr": "30 7 * * 1-5",
+        "timezone": "Asia/Ho_Chi_Minh"
+      }
+    },
+    {
+      "id": "weekly-review",
+      "name": "Weekly review",
+      "nextRunAt": 1722531600000,
+      "enabled": false,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 20 * * 0",
+        "timezone": "Asia/Ho_Chi_Minh"
+      }
+    },
+    {
+      "id": "stop-watch",
+      "name": "Re-read a name that breaks its stop",
+      "enabled": true,
+      "event": {
+        "event": "stop",
+        "cooldownMs": 7200000
+      }
+    },
+    {
+      "id": "news-sweep",
+      "nextRunAt": 1722503000000,
+      "schedule": {
+        "kind": "interval",
+        "everyMs": 7200000
+      }
+    }
+  ],
+  "capabilities": {
+    "ohlcv": true,
+    "quotes": true,
+    "portfolio": false,
+    "suggestions": false,
+    "orders": false,
+    "analysisOnly": false,
+    "venues": true,
+    "channels": true,
+    "schedules": true,
+    "agents": true,
+    "chatgpt": true
+  },
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "locale": "vi",
+  "degraded": [
+    {
+      "kind": "key",
+      "subject": "OPENROUTER_API_KEY",
+      "message": "OPENROUTER_API_KEY is not set, so the AI model cannot answer: chat, the written debate in /suggest, /research, /themes and the brief's written parts wait for it, while prices, scores and levels keep working. Set it with `export OPENROUTER_API_KEY=...` in the terminal you run from, then restart."
+    },
+    {
+      "kind": "channel",
+      "subject": "telegram",
+      "message": "Telegram rejected the current bot token: it is mistyped, revoked or was regenerated. Issue a fresh token for the bot, set the environment variable named in token_env again, then restart."
+    }
+  ],
+  "brief": {
+    "state": "scheduled",
+    "channel": "api",
+    "sendTime": "07:30",
+    "nextDeliveryDay": "2026-10-09",
+    "nextDueAt": 1791505800000
+  },
+  "restartable": true,
+  "restartIdleWaitMs": 120000,
+  "restartDrainMs": 5000,
+  "trackRecordMinSample": 20,
+  "childRunMaxMs": 600000,
+  "firstRun": {
+    "modelReady": true,
+    "modelKeyEnv": "OPENROUTER_API_KEY",
+    "profileSaved": true,
+    "bookEmpty": false
+  },
+  "slowRequestMs": 120000,
+  "exposed": false
+}

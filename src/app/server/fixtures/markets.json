@@ -1,0 +1,129 @@
+{
+  "homeRegion": "vn",
+  "markets": [
+    {
+      "market": "gold",
+      "currency": "USD",
+      "quoteUnit": "currency-per-troy-ounce",
+      "region": "global",
+      "ownsRegion": true,
+      "segment": "gold",
+      "enabled": false,
+      "holdable": false,
+      "label": "Vàng thế giới",
+      "segmentLabel": "Vàng thế giới",
+      "regionLabel": "Toàn cầu",
+      "icon": "🥇",
+      "hasBoard": false,
+      "hasBrief": false,
+      "hasEvents": false,
+      "hasIndexes": false,
+      "hasBars": true
+    },
+    {
+      "market": "gold-vn",
+      "currency": "VND",
+      "quoteUnit": "currency-per-luong",
+      "quotesDealerBoard": true,
+      "region": "vn",
+      "ownsRegion": false,
+      "segment": "gold-vn",
+      "enabled": true,
+      "holdable": true,
+      "label": "Vàng trong nước",
+      "segmentLabel": "Vàng trong nước",
+      "regionLabel": "Việt Nam",
+      "icon": "🏦",
+      "session": {
+        "timeZone": "Asia/Ho_Chi_Minh",
+        "open": "08:00",
+        "close": "17:30",
+        "today": "2026-10-23",
+        "tradesToday": true,
+        "todayAt": { "open": 1792717200000, "close": 1792751400000 },
+        "nextTradingDay": "2026-10-24",
+        "phase": "open"
+      },
+      "hasBoard": false,
+      "hasBrief": false,
+      "hasEvents": false,
+      "hasIndexes": false,
+      "hasBars": false
+    },
+    {
+      "market": "equity-vn",
+      "currency": "VND",
+      "quoteUnit": "currency-per-share",
+      "priceDisplay": {
+        "divisor": 1000,
+        "decimals": 2
+      },
+      "region": "vn",
+      "ownsRegion": true,
+      "segment": "equity-vn",
+      "enabled": true,
+      "holdable": true,
+      "label": "Thị trường chứng khoán Việt Nam",
+      "segmentLabel": "Cổ phiếu Việt Nam",
+      "regionLabel": "Việt Nam",
+      "icon": "🇻🇳",
+      "benchmark": {
+        "market": "equity-vn",
+        "ticker": "VNINDEX"
+      },
+      "session": {
+        "exchange": "HOSE",
+        "timeZone": "Asia/Ho_Chi_Minh",
+        "open": "09:00",
+        "close": "14:45",
+        "breaks": [
+          {
+            "from": "11:30",
+            "to": "13:00"
+          }
+        ],
+        "closeAuction": {
+          "from": "14:30",
+          "to": "14:45"
+        },
+        "today": "2026-10-23",
+        "tradesToday": true,
+        "todayAt": {
+          "open": 1792720800000,
+          "close": 1792741500000,
+          "breaks": [{ "from": 1792729800000, "to": 1792735200000 }]
+        },
+        "nextTradingDay": "2026-10-26",
+        "phase": "break"
+      },
+      "hasBoard": true,
+      "hasBrief": true,
+      "hasEvents": true,
+      "hasIndexes": true,
+      "hasBars": true
+    },
+    {
+      "market": "crypto",
+      "currency": "USDT",
+      "quoteUnit": "currency-per-coin",
+      "region": "global",
+      "ownsRegion": false,
+      "segment": "crypto",
+      "enabled": true,
+      "holdable": true,
+      "label": "Thị trường tiền mã hóa",
+      "segmentLabel": "Tiền mã hóa",
+      "regionLabel": "Toàn cầu",
+      "icon": "🪙",
+      "benchmark": {
+        "market": "crypto",
+        "ticker": "BTC"
+      },
+      "hasBoard": true,
+      "hasBrief": false,
+      "hasEvents": false,
+      "hasIndexes": false,
+      "hasBars": true
+    }
+  ]
+}

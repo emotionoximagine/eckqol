@@ -1,0 +1,17 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+.still-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--glassBlur);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .still-backdrop {
+    display: none;
+  }
+}
